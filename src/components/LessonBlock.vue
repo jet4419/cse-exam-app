@@ -31,11 +31,11 @@ const LETTERS = 'ABCDE'
 <template>
   <p v-if="kind === 'p'" class="para" v-html="fmt(val)" />
 
-  <div v-else-if="kind === 'tip'" class="callout tip"><b class="c-head">💡 Tip</b><div class="para" v-html="fmt(val)" /></div>
+  <div v-else-if="kind === 'tip'" class="callout tip"><b class="c-head"><Icon name="Lightbulb" :size="15" /> Tip</b><div class="para" v-html="fmt(val)" /></div>
 
-  <div v-else-if="kind === 'trap'" class="callout trap"><b class="c-head">⚠️ Common trap</b><div class="para" v-html="fmt(val)" /></div>
+  <div v-else-if="kind === 'trap'" class="callout trap"><b class="c-head"><Icon name="TriangleAlert" :size="15" /> Common trap</b><div class="para" v-html="fmt(val)" /></div>
 
-  <blockquote v-else-if="kind === 'passage'" class="passage"><b class="c-head">📄 Read the passage</b><div class="para" v-html="fmt(val)" /></blockquote>
+  <blockquote v-else-if="kind === 'passage'" class="passage"><b class="c-head"><Icon name="FileText" :size="15" /> Read the passage</b><div class="para" v-html="fmt(val)" /></blockquote>
 
   <div v-else-if="kind === 'table'" class="table-wrap">
     <table>
@@ -45,15 +45,16 @@ const LETTERS = 'ABCDE'
   </div>
 
   <div v-else-if="kind === 'ex'" class="callout ex">
-    <b class="c-head">✏️ Worked example</b>
+    <b class="c-head"><Icon name="Pencil" :size="15" /> Worked example</b>
     <p class="para q" v-html="fmt(val.q)" />
     <ol class="steps">
       <li v-for="(s, i) in val.steps.slice(0, shown)" :key="i" class="para step" v-html="fmt(s)" />
     </ol>
-    <div v-if="exDone" class="ex-answer">✅ <b v-html="fmt(val.a)" /></div>
+    <div v-if="exDone" class="ex-answer"><Icon name="CircleCheck" :size="18" /> <b v-html="fmt(val.a)" /></div>
     <div v-else class="row">
       <button class="btn small" @click="shown++">
-        {{ shown === 0 ? '▶ Show first step' : shown < val.steps.length ? '▶ Next step' : '🎯 Show answer' }}
+        <Icon :name="shown < val.steps.length ? 'Play' : 'Target'" :size="14" />
+        {{ shown === 0 ? 'Show first step' : shown < val.steps.length ? 'Next step' : 'Show answer' }}
       </button>
       <button v-if="shown < val.steps.length" class="btn ghost small" @click="shown = val.steps.length + 1">Show all</button>
       <span class="small muted">Try it yourself first!</span>
@@ -61,7 +62,7 @@ const LETTERS = 'ABCDE'
   </div>
 
   <div v-else-if="kind === 'check'" class="callout check" :class="{ answered: picked != null }">
-    <b class="c-head">❓ Quick check</b>
+    <b class="c-head"><Icon name="CircleHelp" :size="15" /> Quick check</b>
     <p class="para q" v-html="fmt(val.q)" />
     <div class="choices">
       <button v-for="(ci, pos) in order" :key="ci" class="choice"
@@ -71,7 +72,7 @@ const LETTERS = 'ABCDE'
       </button>
     </div>
     <div v-if="picked != null" class="why" :class="picked === val.a ? 'ok' : 'no'">
-      <b>{{ picked === val.a ? '🎉 Correct!' : '💪 Not quite.' }}</b> <span class="para" v-html="fmt(val.why)" />
+      <b class="why-head"><Icon :name="picked === val.a ? 'PartyPopper' : 'Dumbbell'" :size="16" /> {{ picked === val.a ? 'Correct!' : 'Not quite.' }}</b> <span class="para" v-html="fmt(val.why)" />
     </div>
   </div>
 </template>
@@ -79,8 +80,8 @@ const LETTERS = 'ABCDE'
 <style scoped>
 .para { white-space: pre-line; margin: 0; }
 p.para { margin: 0 0 14px; }
-.callout { border-radius: 14px; padding: 14px 16px; margin: 0 0 16px; border: 1px solid var(--line); }
-.c-head { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.callout { border-radius: 16px; padding: 16px 18px; margin: 0 0 18px; border: 1px solid var(--line); }
+.c-head { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
 .tip { background: var(--warn-bg); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
 .tip .c-head { color: #a16207; }
 .trap { background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
@@ -88,14 +89,13 @@ p.para { margin: 0 0 14px; }
 .ex { background: color-mix(in srgb, var(--brand) 7%, var(--card)); border-color: color-mix(in srgb, var(--brand) 30%, transparent); }
 .ex .c-head { color: var(--brand); }
 .check { background: var(--bg-2); }
-.check .c-head { color: #7c3aed; }
+.check .c-head { color: var(--brand); }
 [data-theme='dark'] .tip .c-head { color: var(--gold); }
 [data-theme='dark'] .check .c-head { color: #c4b5fd; }
 .q { font-weight: 600; margin-bottom: 10px; }
 .steps { margin: 0 0 10px; padding-left: 22px; }
 .step { animation: pop 0.25s ease; margin-bottom: 4px; }
-.ex-answer { background: var(--good-bg); color: var(--good); border-radius: 10px; padding: 8px 12px; animation: pop 0.3s ease; }
-.btn.small { padding: 6px 12px; font-size: 0.85rem; }
+.ex-answer { display: flex; align-items: center; gap: 8px; background: var(--good-bg); color: var(--good); border-radius: 10px; padding: 8px 12px; animation: pop 0.3s ease; }
 .table-wrap { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 12px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -104,13 +104,18 @@ tr:last-child td { border-bottom: none; }
 .passage { margin: 0 0 16px; padding: 14px 18px; border-left: 4px solid var(--accent, var(--brand)); background: var(--bg-2); border-radius: 0 14px 14px 0; font-size: 1.02rem; line-height: 1.7; }
 .passage .c-head { color: var(--muted); }
 .choices { display: grid; gap: 8px; }
-.choice { display: flex; gap: 10px; align-items: center; text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; transition: border-color 0.15s, transform 0.08s; }
+.choice { box-shadow: var(--shadow-sm); display: flex; gap: 10px; align-items: center; text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; transition: border-color 0.15s, transform 0.08s; }
 .choice:not(:disabled):hover { border-color: var(--brand); }
 .choice:not(:disabled):active { transform: scale(0.99); }
 .choice:disabled { cursor: default; }
 .choice.right { border-color: var(--good); background: var(--good-bg); }
 .choice.wrong { border-color: var(--bad); background: var(--bad-bg); animation: shake 0.3s; }
-.letter { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--bg-2); font-weight: 800; font-size: 0.8rem; }
+.letter { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--bg-2); color: var(--muted); font-weight: 700; font-size: 0.78rem; }
+.choice.right .letter { background: var(--good); color: #fff; }
+.choice.wrong .letter { background: var(--bad); color: #fff; }
+.why-head { display: inline-flex; align-items: center; gap: 6px; }
+.why.ok .why-head { color: var(--good); }
+.why.no .why-head { color: #b45309; }
 .why { margin-top: 10px; padding: 10px 12px; border-radius: 10px; animation: pop 0.3s ease; }
 .why.ok { background: var(--good-bg); }
 .why.no { background: var(--warn-bg); }

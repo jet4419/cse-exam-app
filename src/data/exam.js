@@ -15,11 +15,11 @@ const SUB = {
 }
 
 export const EXAM_PRESETS = {
-  quick: { name: 'Quick Mock Exam', items: 40, minutes: 40, blueprint: PRO, icon: '⚡',
+  quick: { name: 'Quick Mock Exam', items: 40, minutes: 40, blueprint: PRO, icon: 'Zap',
            desc: 'A 40-minute taste of every subject. Great for a lunch-break check.' },
-  pro: { name: 'Professional Level', items: 170, minutes: 190, blueprint: PRO, icon: '🎓',
+  pro: { name: 'Professional Level', items: 170, minutes: 190, blueprint: PRO, icon: 'GraduationCap',
          desc: 'Full-length simulation: 170 items in 3 hours 10 minutes, heavier on analytical ability.' },
-  sub: { name: 'Sub-Professional Level', items: 165, minutes: 160, blueprint: SUB, icon: '📋',
+  sub: { name: 'Sub-Professional Level', items: 165, minutes: 160, blueprint: SUB, icon: 'ClipboardList',
          desc: 'Full-length simulation: 165 items in 2 hours 40 minutes, includes clerical operations.' },
 }
 

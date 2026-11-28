@@ -1,6 +1,8 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
+import '@fontsource-variable/inter'
 import './style.css'
+import Icon from './components/Icon.vue'
 import App from './App.vue'
 import Home from './views/Home.vue'
 import Section from './views/Section.vue'
@@ -24,4 +26,4 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-createApp(App).use(router).mount('#app')
+createApp(App).use(router).component('Icon', Icon).mount('#app')

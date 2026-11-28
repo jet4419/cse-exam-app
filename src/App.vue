@@ -18,18 +18,19 @@ checkBadges()
 
 <template>
   <header class="topbar">
-    <div class="container row">
+    <div class="container row bar-row">
       <RouterLink to="/" class="logo">
-        <span class="logo-mark">✓</span>
-        <span><b>Pasado Ka!</b><small>CSE Reviewer</small></span>
+        <span class="logo-mark"><Icon name="BadgeCheck" :size="22" :stroke="2.4" /></span>
+        <span class="logo-text"><b>Pasado Ka!</b><small>CSE Reviewer</small></span>
       </RouterLink>
       <nav class="nav-links">
-        <RouterLink to="/" class="nav-link" exact-active-class="active">🏠<span>Practice</span></RouterLink>
-        <RouterLink to="/learn" class="nav-link" active-class="active">📚<span>Learn</span></RouterLink>
+        <RouterLink to="/" class="nav-link" exact-active-class="active"><Icon name="LayoutGrid" :size="17" /><span>Practice</span></RouterLink>
+        <RouterLink to="/learn" class="nav-link" active-class="active"><Icon name="BookOpen" :size="17" /><span>Learn</span></RouterLink>
+        <RouterLink to="/exam" class="nav-link hide-sm" active-class="active"><Icon name="GraduationCap" :size="17" /><span>Mock Exam</span></RouterLink>
       </nav>
       <div class="spacer" />
-      <RouterLink to="/progress" class="stat" title="Daily streak">
-        <span class="flame" :class="{ off: !streak }">🔥</span><b>{{ streak }}</b>
+      <RouterLink to="/progress" class="stat" :class="{ lit: streak }" title="Daily streak">
+        <Icon name="Flame" :size="17" /><b>{{ streak }}</b>
       </RouterLink>
       <RouterLink to="/progress" class="level" :title="`${levelInfo.toNext} XP to next level`">
         <span class="lvl">Lv {{ levelInfo.level }}</span>
@@ -39,10 +40,12 @@ checkBadges()
         </span>
       </RouterLink>
       <button class="icon-btn" :title="state.settings.sound ? 'Mute sounds' : 'Unmute sounds'"
-              @click="state.settings.sound = !state.settings.sound">{{ state.settings.sound ? '🔊' : '🔇' }}</button>
+              @click="state.settings.sound = !state.settings.sound">
+        <Icon :name="state.settings.sound ? 'Volume2' : 'VolumeX'" :size="18" />
+      </button>
       <button class="icon-btn" title="Toggle dark mode"
               @click="state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'">
-        {{ state.settings.theme === 'dark' ? '☀️' : '🌙' }}
+        <Icon :name="state.settings.theme === 'dark' ? 'Sun' : 'Moon'" :size="18" />
       </button>
     </div>
   </header>
@@ -61,61 +64,66 @@ checkBadges()
   </footer>
 
   <div class="toasts">
-      <div v-for="t in toasts" :key="t.key" class="toast">
-        <span class="toast-icon">{{ t.icon }}</span>
-        <div><small>Badge unlocked!</small><b>{{ t.name }}</b><div class="small muted">{{ t.desc }}</div></div>
-      </div>
+    <div v-for="t in toasts" :key="t.key" class="toast">
+      <span class="tile solid" style="--c: #f59e0b"><Icon :name="t.icon" :size="22" /></span>
+      <div><small>Badge unlocked</small><b>{{ t.name }}</b><div class="small muted">{{ t.desc }}</div></div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .topbar {
   position: sticky; top: 0; z-index: 50;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: saturate(1.6) blur(14px);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
 }
-.topbar .row { padding: 10px 18px; flex-wrap: nowrap; }
+.bar-row { padding: 10px 20px; flex-wrap: nowrap; gap: 10px; }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--text); }
 .logo-mark {
-  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #facc15; font-weight: 900; font-size: 1.3rem;
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand) 80%, transparent);
 }
-.logo b { display: block; font-size: 1.05rem; white-space: nowrap; }
-.logo small { display: block; color: var(--muted); font-size: 0.72rem; margin-top: -3px; }
-.stat { display: flex; align-items: center; gap: 4px; color: var(--text); padding: 6px 10px; border-radius: 10px; background: var(--bg-2); }
-.flame.off { filter: grayscale(1); opacity: 0.5; }
-.level { display: flex; align-items: center; gap: 8px; color: var(--text); }
-.lvl { white-space: nowrap; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.8rem; padding: 5px 9px; border-radius: 9px; }
-[data-theme='dark'] .lvl { color: #0b1020; }
-.lvl-info { display: flex; flex-direction: column; width: 140px; gap: 3px; }
-.lvl-info small { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nav-links { display: flex; gap: 4px; margin-left: 10px; }
-.nav-link { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; color: var(--muted); font-weight: 700; font-size: 0.92rem; white-space: nowrap; }
-.nav-link:hover { background: var(--bg-2); color: var(--text); }
-.nav-link.active { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
-.icon-btn { border: none; background: var(--bg-2); width: 38px; height: 38px; border-radius: 10px; font-size: 1.05rem; }
-.main { padding-top: 24px; padding-bottom: 40px; min-height: 70vh; }
-.footer { padding-bottom: 30px; text-align: center; }
-.toasts { position: fixed; right: 18px; top: 72px; pointer-events: none; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
+[data-theme='dark'] .logo-mark { color: #0b0f1a; }
+.logo-text b { display: block; font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.logo-text small { display: block; color: var(--muted); font-size: 0.7rem; margin-top: -3px; font-weight: 500; }
+.nav-links { display: flex; gap: 2px; margin-left: 14px; padding: 4px; border-radius: 12px; background: var(--bg-2); }
+.nav-link { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: 0.9rem; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.nav-link:hover { color: var(--text); }
+.nav-link.active { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
+.nav-link.active .icon { color: var(--brand); }
+.stat { display: flex; align-items: center; gap: 5px; color: var(--muted); padding: 7px 11px; border-radius: 11px; background: var(--bg-2); font-size: 0.92rem; }
+.stat.lit { color: #ea580c; background: color-mix(in srgb, #f97316 13%, transparent); }
+.stat b { color: var(--text); }
+.level { display: flex; align-items: center; gap: 9px; color: var(--text); }
+.lvl { white-space: nowrap; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font-weight: 800; font-size: 0.78rem; padding: 5px 9px; border-radius: 9px; }
+[data-theme='dark'] .lvl { color: #0b0f1a; }
+.lvl-info { display: flex; flex-direction: column; width: 130px; gap: 4px; }
+.lvl-info small { font-size: 0.72rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lvl-info .bar { height: 6px; }
+.icon-btn { border: 1px solid transparent; background: var(--bg-2); width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--muted); transition: color 0.15s, border-color 0.15s; }
+.icon-btn:hover { color: var(--text); border-color: var(--line); }
+.main { padding-top: 26px; padding-bottom: 48px; min-height: 70vh; }
+.footer { padding-bottom: 32px; text-align: center; }
+.toasts { position: fixed; right: 18px; top: 74px; pointer-events: none; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
 .toast {
-  display: flex; gap: 12px; align-items: center; min-width: 260px;
-  background: var(--card); border: 2px solid var(--gold); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow);
+  display: flex; gap: 12px; align-items: center; min-width: 270px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow-lg);
   animation: pop 0.4s ease;
 }
-.toast-icon { font-size: 2rem; }
-.toast small { display: block; color: var(--gold); font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em; }
+.toast small { display: block; color: #d97706; font-weight: 700; text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.06em; }
+.toast b { display: block; }
+@media (max-width: 900px) { .lvl-info { display: none; } .hide-sm { display: none; } }
 @media (max-width: 640px) {
-  .lvl-info, .logo small { display: none; }
-  .logo b { font-size: 0.95rem; }
-  .logo { display: none; }
+  .logo-text { display: none; }
   .nav-links { margin-left: 0; }
-  .nav-link { padding: 7px 9px; font-size: 0.85rem; gap: 4px; }
-  .topbar .row { gap: 6px; padding: 10px 10px; }
-  .stat { padding: 6px 8px; }
+  .nav-link { padding: 6px 9px; font-size: 0.84rem; gap: 5px; }
+  .bar-row { gap: 6px; padding: 10px 12px; }
+  .stat { padding: 7px 9px; }
   .icon-btn { width: 34px; height: 34px; }
 }
-@media (max-width: 360px) {
-  .nav-link span { display: none; }
-}
+@media (max-width: 400px) { .logo { display: none; } }
+@media (max-width: 340px) { .nav-link span { display: none; } }
 </style>

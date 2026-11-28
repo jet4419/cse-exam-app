@@ -50,7 +50,12 @@ const preset = isExam ? EXAM_PRESETS[query.preset] : null
 const title = computed(() => {
   if (mode === 'section') return SECTION_BY_ID[query.section]?.name
   if (mode === 'group') return groupOf(query.group)?.label
-  return { daily: '⚡ Daily Mix', mistakes: '🩹 Fix My Mistakes', bookmarks: '🔖 Saved Questions', lightning: '⏱️ Lightning Round', exam: `🎓 ${preset?.name}` }[mode]
+  return { daily: 'Daily Mix', mistakes: 'Fix My Mistakes', bookmarks: 'Saved Questions', lightning: 'Lightning Round', exam: preset?.name }[mode]
+})
+const titleIcon = computed(() => {
+  if (mode === 'section') return SECTION_BY_ID[query.section]?.icon
+  if (mode === 'group') return groupOf(query.group)?.icon
+  return { daily: 'Zap', mistakes: 'Bandage', bookmarks: 'Bookmark', lightning: 'Timer', exam: 'GraduationCap' }[mode]
 })
 
 // ---------------------------------------------------------------- shared state
@@ -193,10 +198,10 @@ function retryMissed() {
 }
 const verdict = computed(() => {
   const p = pct.value
-  if (p >= 0.9) return ['🏆', 'Outstanding! You\'re exam-ready in this area.']
-  if (p >= 0.8) return ['🎓', 'Passing score! Keep it consistent.']
-  if (p >= 0.6) return ['💪', 'Almost there — review the explanations below.']
-  return ['🌱', 'Good start! Every mistake reviewed is a point gained.']
+  if (p >= 0.9) return ['Trophy', 'Outstanding! You\'re exam-ready in this area.', '#f59e0b']
+  if (p >= 0.8) return ['GraduationCap', 'Passing score! Keep it consistent.', '#059669']
+  if (p >= 0.6) return ['Dumbbell', 'Almost there. Review the explanations below.', '#4f46e5']
+  return ['Sprout', 'Good start! Every mistake reviewed is a point gained.', '#10b981']
 })
 </script>
 
@@ -204,24 +209,25 @@ const verdict = computed(() => {
   <div class="quiz">
     <!-- EMPTY -->
     <div v-if="phase === 'empty'" class="card center">
-      <div class="emoji">🎉</div>
+      <span class="tile xl solid big-tile" style="--c: #059669"><Icon :name="mode === 'bookmarks' ? 'Bookmark' : 'PartyPopper'" :size="32" /></span>
       <h2>Nothing here yet!</h2>
-      <p class="muted">{{ mode === 'mistakes' ? 'No mistakes to fix — great job!' : mode === 'bookmarks' ? 'Save questions with 🔖 to review them here.' : 'No questions match this filter.' }}</p>
+      <p class="muted">{{ mode === 'mistakes' ? 'No mistakes to fix. Great job!' : mode === 'bookmarks' ? 'Tap "Save" on any question to review it here.' : 'No questions match this filter.' }}</p>
       <RouterLink to="/" class="btn primary">Back home</RouterLink>
     </div>
 
     <!-- PLAY -->
     <template v-else-if="phase === 'play'">
       <div class="quiz-top card">
-        <button class="btn ghost" @click="router.back()">✕</button>
+        <button class="icon-x" title="Quit" @click="router.back()"><Icon name="X" :size="18" /></button>
+        <span class="tile sm"><Icon :name="titleIcon || 'FileText'" :size="17" /></span>
         <div class="qt-title">
           <b>{{ title }}</b>
           <div class="bar"><span :style="{ width: ((idx + (revealed ? 1 : 0)) / list.length) * 100 + '%' }" /></div>
         </div>
-        <div v-if="isExam || isLightning" class="clock" :class="{ low: timeLeft < (isLightning ? 10 : 300) }">⏱ {{ clock }}</div>
-        <div v-if="isLightning" class="combo">⚡ {{ lightning.score }}</div>
-        <div v-else-if="!isExam" class="combo" :class="{ hot: combo >= 3 }" :title="'Combo — consecutive correct answers'">
-          🔥 ×{{ combo }}
+        <div v-if="isExam || isLightning" class="clock" :class="{ low: timeLeft < (isLightning ? 10 : 300) }"><Icon name="Clock" :size="16" /> {{ clock }}</div>
+        <div v-if="isLightning" class="combo"><Icon name="Zap" :size="16" /> {{ lightning.score }}</div>
+        <div v-else-if="!isExam" class="combo" :class="{ hot: combo >= 3 }" title="Combo: consecutive correct answers">
+          <Icon name="Flame" :size="16" /> ×{{ combo }}
         </div>
       </div>
 
@@ -233,30 +239,30 @@ const verdict = computed(() => {
           <QuestionCard :q="q" :number="idx + 1" :selected="answers[idx]" :revealed="revealed"
                         :feedback="!isLightning" :hidden="hidden" :total="isLightning ? 0 : list.length" @select="select" />
 
-          <div v-if="hintShown && !revealed" class="card hint">💡 <b>Hint:</b> {{ q.tip || 'Eliminate the choices you know are wrong first.' }}</div>
+          <div v-if="hintShown && !revealed" class="card hint"><Icon name="Lightbulb" :size="17" /> <b>Hint:</b> {{ q.tip || 'Eliminate the choices you know are wrong first.' }}</div>
 
           <div class="controls row">
             <template v-if="isExam">
-              <button class="btn" :disabled="idx === 0" @click="prev">← Prev</button>
+              <button class="btn" :disabled="idx === 0" @click="prev"><Icon name="ArrowLeft" :size="16" /> Prev</button>
               <button class="btn" :class="{ flagged: flags.has(idx) }" @click="flags.has(idx) ? flags.delete(idx) : flags.add(idx)">
-                🚩 {{ flags.has(idx) ? 'Flagged' : 'Flag' }}
+                <Icon name="Flag" :size="16" /> {{ flags.has(idx) ? 'Flagged' : 'Flag' }}
               </button>
               <span class="spacer" />
-              <button v-if="idx < list.length - 1" class="btn primary" @click="next">Next →</button>
+              <button v-if="idx < list.length - 1" class="btn primary" @click="next">Next <Icon name="ArrowRight" :size="16" /></button>
               <button v-else class="btn gold" @click="finish">Submit exam</button>
             </template>
             <template v-else-if="!isLightning">
-              <button class="btn" :disabled="revealed || !!hidden.length || state.xp < 5" title="Remove wrong choices (costs 5 XP)" @click="fiftyFifty">✂️ 50/50 <small>−5</small></button>
-              <button class="btn" :disabled="revealed || hintShown || state.xp < 3" title="Show a technique hint (costs 3 XP)" @click="showHint">💡 Hint <small>−3</small></button>
+              <button class="btn" :disabled="revealed || !!hidden.length || state.xp < 5" title="Remove wrong choices (costs 5 XP)" @click="fiftyFifty"><Icon name="Scissors" :size="16" /> 50/50 <small>−5 XP</small></button>
+              <button class="btn" :disabled="revealed || hintShown || state.xp < 3" title="Show a technique hint (costs 3 XP)" @click="showHint"><Icon name="Lightbulb" :size="16" /> Hint <small>−3 XP</small></button>
               <span class="spacer" />
-              <span class="small muted keys">Keys: 1–5 / A–E · Enter</span>
-              <button class="btn primary big" :disabled="!revealed" @click="next">{{ idx < list.length - 1 ? 'Next →' : 'See results' }}</button>
+              <span class="small muted keys"><kbd>1</kbd>–<kbd>5</kbd> or <kbd>A</kbd>–<kbd>E</kbd> · <kbd>Enter</kbd></span>
+              <button class="btn primary big" :disabled="!revealed" @click="next">{{ idx < list.length - 1 ? 'Next' : 'See results' }} <Icon name="ArrowRight" :size="17" /></button>
             </template>
           </div>
         </div>
 
         <aside v-if="isExam" class="card navigator">
-          <b>Questions</b>
+          <b class="nav-title"><Icon name="LayoutGrid" :size="16" /> Questions</b>
           <div class="small muted">{{ list.length - unanswered }} / {{ list.length }} answered</div>
           <div class="nav-grid">
             <button v-for="(_, i) in list" :key="i" :class="{ cur: i === idx, done: answers[i] !== null, flag: flags.has(i) }" @click="goTo(i)">{{ i + 1 }}</button>
@@ -269,7 +275,7 @@ const verdict = computed(() => {
     <!-- DONE -->
     <template v-else>
       <div class="card result">
-        <div class="emoji">{{ verdict[0] }}</div>
+        <span class="tile xl solid big-tile" :style="{ '--c': verdict[2] }"><Icon :name="verdict[0]" :size="34" /></span>
         <h1>{{ isLightning ? `${lightning.score} correct in 60 seconds!` : `${score} / ${list.length}` }}</h1>
         <p class="muted">{{ isLightning ? `Best: ${state.lightningBest}` : verdict[1] }}</p>
         <div class="row center-row">
@@ -279,32 +285,32 @@ const verdict = computed(() => {
           <div class="res-stats">
             <div v-if="isExam"><b :class="pct >= 0.8 ? 'pass' : 'fail'">{{ pct >= 0.8 ? 'PASSED' : 'NOT YET' }}</b><span>80% needed</span></div>
             <div v-if="!isExam"><b>+{{ xpGained }}</b><span>XP earned</span></div>
-            <div v-if="!isExam"><b>🔥 {{ bestCombo }}</b><span>best combo</span></div>
+            <div v-if="!isExam"><b class="combo-n"><Icon name="Flame" :size="20" /> {{ bestCombo }}</b><span>best combo</span></div>
             <div v-if="isExam"><b>{{ unanswered }}</b><span>unanswered</span></div>
           </div>
         </div>
         <div v-if="isExam" class="breakdown">
           <div v-for="g in byGroup" :key="g.id" class="bd-row">
-            <span>{{ g.icon }} {{ g.label }}</span>
+            <span class="bd-label"><Icon :name="g.icon" :size="16" :style="{ color: g.color }" /> {{ g.label }}</span>
             <div class="bar"><span :style="{ width: (g.right / g.total) * 100 + '%', background: g.color }" /></div>
             <b>{{ g.right }}/{{ g.total }}</b>
           </div>
         </div>
         <div class="row center-row">
-          <button v-if="missed.length && !isLightning" class="btn primary" @click="retryMissed">🔁 Retry the {{ missed.length }} I missed</button>
-          <button v-if="isLightning" class="btn primary" @click="router.go(0)">⚡ Play again</button>
+          <button v-if="missed.length && !isLightning" class="btn primary" @click="retryMissed"><Icon name="RotateCcw" :size="16" /> Retry the {{ missed.length }} I missed</button>
+          <button v-if="isLightning" class="btn primary" @click="router.go(0)"><Icon name="Zap" :size="16" /> Play again</button>
           <RouterLink v-if="mode === 'section'" :to="`/section/${query.section}`" class="btn">Back to category</RouterLink>
           <RouterLink to="/" class="btn">Home</RouterLink>
         </div>
       </div>
 
       <div v-if="missed.length" class="review">
-        <h2>📝 Review: what to learn from your mistakes</h2>
+        <h2 class="review-title"><Icon name="ListChecks" :size="22" /> Review: what to learn from your mistakes</h2>
         <div v-for="(r, i) in missed" :key="r.q.id" class="review-item card">
           <button class="review-head" @click="reviewOpen = reviewOpen === i ? null : i">
-            <span class="x">✗</span>
+            <Icon name="CircleX" :size="18" class="x" />
             <span class="rq">{{ r.q.kind === 'image' ? `Abstract figure #${r.q.n}` : r.q.stem }}</span>
-            <span>{{ reviewOpen === i ? '▴' : '▾' }}</span>
+            <Icon :name="reviewOpen === i ? 'ChevronDown' : 'ChevronRight'" :size="18" class="muted" />
           </button>
           <QuestionCard v-if="reviewOpen === i" :q="r.q" :selected="r.selected" revealed feedback />
         </div>
@@ -316,29 +322,42 @@ const verdict = computed(() => {
 <style scoped>
 .quiz { max-width: 980px; margin: 0 auto; }
 .center { text-align: center; }
-.emoji { font-size: 3.4rem; }
-.quiz-top { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin-bottom: 16px; position: sticky; top: 66px; z-index: 10; }
-.qt-title { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.clock { font-weight: 800; font-variant-numeric: tabular-nums; background: var(--bg-2); padding: 6px 12px; border-radius: 10px; }
-.clock.low { color: var(--bad); animation: shake 0.6s infinite; }
-.combo { font-weight: 800; background: var(--bg-2); padding: 6px 12px; border-radius: 10px; transition: transform 0.2s; }
-.combo.hot { background: linear-gradient(135deg, #f97316, #facc15); color: #3b1a00; transform: scale(1.08); }
+.big-tile { margin: 0 auto 10px; }
+.quiz-top { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 18px; position: sticky; top: 70px; z-index: 10;
+  background: color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.icon-x { border: none; background: var(--bg-2); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+.icon-x:hover { color: var(--text); }
+.qt-title { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.qt-title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-title .bar { height: 6px; }
+.clock, .combo { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-2); padding: 6px 12px; border-radius: 10px; white-space: nowrap; }
+.clock.low { color: var(--bad); background: var(--bad-bg); animation: shake 0.6s infinite; }
+.combo { transition: transform 0.2s; color: var(--muted); }
+.combo.hot { background: linear-gradient(135deg, #f97316, #f59e0b); color: #fff; transform: scale(1.06); box-shadow: 0 6px 16px -6px #f97316; }
+.hint { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hint .icon { color: #d97706; }
+kbd { font: inherit; font-size: 0.72rem; font-weight: 600; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 1px 0 var(--line); }
+.nav-title { display: flex; align-items: center; gap: 6px; }
+.combo-n { display: inline-flex; align-items: center; gap: 4px; color: #ea580c; }
+.bd-label { display: flex; align-items: center; gap: 8px; }
+.review-title { display: flex; align-items: center; gap: 10px; }
+.review-title .icon { color: var(--brand); }
 .play-layout.exam { display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; }
 .play-main { position: relative; }
 .floaters { position: absolute; right: 20px; top: 10px; z-index: 5; pointer-events: none; }
 .floater { display: block; font-weight: 900; color: var(--good); font-size: 1.2rem; animation: floatUp 0.9s ease forwards; }
 .floater.bad { color: var(--muted); font-size: 0.95rem; }
-.hint { margin-top: 12px; background: var(--warn-bg); border-color: var(--gold); }
+.hint { margin-top: 12px; background: var(--warn-bg); border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
 .controls { margin-top: 16px; }
 .controls small { opacity: 0.7; font-size: 0.75rem; }
 .keys { margin-right: 6px; }
 .flagged { border-color: var(--bad); color: var(--bad); }
-.navigator { position: sticky; top: 140px; display: flex; flex-direction: column; gap: 10px; }
+.navigator { position: sticky; top: 146px; display: flex; flex-direction: column; gap: 10px; }
 .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; max-height: 50vh; overflow: auto; padding: 2px; }
 .nav-grid button { border: 1px solid var(--line); background: var(--bg-2); border-radius: 8px; padding: 6px 0; font-size: 0.78rem; font-weight: 700; }
 .nav-grid button.done { background: color-mix(in srgb, var(--brand) 20%, var(--card)); border-color: var(--brand-2); }
 .nav-grid button.flag { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
-.nav-grid button.cur { background: var(--brand); color: #fff; }
+.nav-grid button.cur { background: linear-gradient(135deg, var(--brand), var(--brand-2)); border-color: transparent; color: #fff; }
 .full { width: 100%; }
 .result { text-align: center; }
 .result h1 { margin: 6px 0; }
@@ -353,7 +372,8 @@ const verdict = computed(() => {
 .review-item { padding: 0; margin-bottom: 10px; overflow: hidden; }
 .review-item :deep(.qcard) { border: none; box-shadow: none; border-top: 1px solid var(--line); border-radius: 0; }
 .review-head { display: flex; gap: 12px; width: 100%; text-align: left; border: none; background: none; padding: 14px 18px; align-items: center; }
-.review-head .x { color: var(--bad); font-weight: 900; }
+.review-head .x { color: var(--bad); }
+.review-head:hover { background: var(--bg-2); }
 .rq { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 800px) {
   .play-layout.exam { grid-template-columns: 1fr; }

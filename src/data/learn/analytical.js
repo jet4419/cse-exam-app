@@ -4,7 +4,7 @@ export default [
   {
     id: 'number-series',
     title: 'Number Series',
-    icon: '🔢',
+    icon: 'Binary',
     minutes: 10,
     summary: 'A 4-step checklist that cracks almost every number series.',
     practice: ['inductive'],
@@ -50,7 +50,7 @@ export default [
   {
     id: 'letter-series',
     title: 'Letter Series',
-    icon: '🔠',
+    icon: 'CaseSensitive',
     minutes: 8,
     summary: 'Turn letters into numbers and letter series become number series.',
     practice: ['inductive'],
@@ -82,7 +82,7 @@ export default [
   {
     id: 'abstract-reasoning',
     title: 'Abstract Reasoning (Figure Series)',
-    icon: '🔷',
+    icon: 'Shapes',
     minutes: 8,
     summary: 'Check one feature at a time: count, rotation, position, shading.',
     practice: ['abstract'],
@@ -110,7 +110,7 @@ export default [
   {
     id: 'logic',
     title: 'Logical Reasoning: Syllogisms & If-Then',
-    icon: '🧩',
+    icon: 'Network',
     minutes: 9,
     summary: 'Decide what MUST be true, and what only might be.',
     practice: [],

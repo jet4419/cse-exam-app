@@ -3,11 +3,11 @@ import verbal from './verbal.js'
 import analytical from './analytical.js'
 
 export const AREAS = [
-  { id: 'numerical', label: 'Numerical Ability', icon: '🧮', color: '#f97316',
+  { id: 'numerical', label: 'Numerical Ability', icon: 'Calculator', color: '#f97316',
     blurb: 'Operations, fractions, percents, word problems and data sufficiency', lessons: numerical },
-  { id: 'verbal', label: 'Verbal Ability', icon: '📘', color: '#3b82f6',
+  { id: 'verbal', label: 'Verbal Ability', icon: 'BookA', color: '#3b82f6',
     blurb: 'Vocabulary, analogies, grammar, reading and Filipino', lessons: verbal },
-  { id: 'analytical', label: 'Analytical Ability', icon: '🧩', color: '#8b5cf6',
+  { id: 'analytical', label: 'Analytical Ability', icon: 'Puzzle', color: '#8b5cf6',
     blurb: 'Number & letter series, figure series and logic', lessons: analytical },
 ]
 

@@ -49,17 +49,19 @@ const correct = computed(() => props.selected === props.q.answer)
 <template>
   <article class="qcard card">
     <div class="row qhead">
-      <span class="chip">{{ section.icon }} {{ section.name }}</span>
+      <span class="chip"><Icon :name="section.icon" :size="13" /> {{ section.name }}</span>
       <span class="chip" v-if="number">#{{ number }}<template v-if="total"> / {{ total }}</template></span>
       <span class="spacer" />
       <button class="bm" :class="{ on: bookmarked }" :title="bookmarked ? 'Remove bookmark' : 'Bookmark for later'"
-              @click="toggleBookmark(q.id)">{{ bookmarked ? '🔖 Saved' : '🔖 Save' }}</button>
+              @click="toggleBookmark(q.id)">
+        <Icon :name="bookmarked ? 'BookmarkCheck' : 'Bookmark'" :size="15" /> {{ bookmarked ? 'Saved' : 'Save' }}
+      </button>
     </div>
 
     <!-- Passage / chart -->
     <div v-if="q.passage" class="passage">
       <button class="passage-toggle" @click="passageOpen = !passageOpen">
-        {{ passageOpen ? '▾' : '▸' }} {{ section.group === 'Filipino' ? 'Basahin ang seleksiyon' : 'Read the selection' }}
+<Icon :name="passageOpen ? 'ChevronDown' : 'ChevronRight'" :size="16" /> {{ section.group === 'Filipino' ? 'Basahin ang seleksiyon' : 'Read the selection' }}
       </button>
       <div v-show="passageOpen">
         <img v-if="q.passage.image" :src="imgSrc(q.passage.image)" class="chart" alt="Chart for this selection" />
@@ -100,8 +102,8 @@ const correct = computed(() => props.selected === props.q.answer)
               :disabled="hidden.includes(i)" @click="pick(i)">
         <span class="letter">{{ L[i] }}</span>
         <span class="ctext" v-if="q.kind !== 'image'">{{ c }}</span>
-        <span class="mark" v-if="revealed && i === q.answer">✓</span>
-        <span class="mark" v-else-if="revealed && i === selected">✗</span>
+        <Icon v-if="revealed && i === q.answer" name="CircleCheck" :size="20" class="mark" />
+        <Icon v-else-if="revealed && i === selected" name="CircleX" :size="20" class="mark" />
       </button>
     </div>
 
@@ -109,28 +111,30 @@ const correct = computed(() => props.selected === props.q.answer)
     <Transition name="fade">
       <div v-if="revealed && feedback" class="feedback" :class="correct ? 'ok' : 'no'">
         <div class="verdict">
-          <span v-if="selected === null">⏰ Time's up!</span>
-          <span v-else-if="correct">🎉 Correct!</span>
-          <span v-else>💪 Not quite.</span>
+          <span v-if="selected === null" class="v-head"><Icon name="AlarmClock" :size="20" /> Time's up!</span>
+          <span v-else-if="correct" class="v-head"><Icon name="PartyPopper" :size="20" /> Correct!</span>
+          <span v-else class="v-head"><Icon name="Dumbbell" :size="20" /> Not quite.</span>
           <span class="small">Answer: <b>{{ L[q.answer] }}. {{ q.kind === 'image' ? '' : q.choices[q.answer] }}</b></span>
         </div>
-        <div v-if="q.explanation" class="why"><h4>📖 Why?</h4><p>{{ q.explanation }}</p></div>
-        <div v-if="q.tip" class="tip"><h4>💡 Technique</h4><p>{{ q.tip }}</p></div>
-        <div v-if="q.fix" class="fix"><h4>🛠️ Answer key corrected</h4><p>{{ q.fix }}</p></div>
+        <div v-if="q.explanation" class="why"><h4><Icon name="BookOpen" :size="15" /> Why?</h4><p>{{ q.explanation }}</p></div>
+        <div v-if="q.tip" class="tip"><h4><Icon name="Lightbulb" :size="15" /> Technique</h4><p>{{ q.tip }}</p></div>
+        <div v-if="q.fix" class="fix"><h4><Icon name="Wrench" :size="15" /> Answer key corrected</h4><p>{{ q.fix }}</p></div>
       </div>
     </Transition>
   </article>
 </template>
 
 <style scoped>
-.qcard { padding: 22px; }
-.qhead { margin-bottom: 12px; }
-.bm { border: 1px solid var(--line); background: transparent; border-radius: 10px; padding: 4px 10px; font-size: 0.8rem; color: var(--muted); }
-.bm.on { background: var(--warn-bg); color: var(--text); border-color: var(--gold); }
-.stem { font-size: 1.12rem; margin: 4px 0 14px; }
+.qcard { padding: 26px; }
+.qhead { margin-bottom: 14px; gap: 8px; }
+.bm { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: transparent; border-radius: 10px; padding: 5px 10px; font-size: 0.8rem; font-weight: 600; color: var(--muted); transition: color 0.15s, border-color 0.15s; }
+.bm:hover { color: var(--text); }
+.bm.on { background: var(--warn-bg); color: #b45309; border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+[data-theme='dark'] .bm.on { color: var(--gold); }
+.stem { font-size: 1.15rem; font-weight: 500; margin: 4px 0 16px; line-height: 1.55; }
 .stem :deep(.blank) { display: inline-block; width: 90px; border-bottom: 2px solid var(--muted); margin: 0 4px; }
 .passage { background: var(--bg-2); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
-.passage-toggle { border: none; background: none; font-weight: 700; color: var(--brand); padding: 2px 0; }
+.passage-toggle { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; font-weight: 700; color: var(--brand); padding: 2px 0; }
 .passage-text { white-space: pre-line; max-height: 340px; overflow: auto; font-size: 0.97rem; padding: 6px 2px; }
 .chart { max-width: 100%; border-radius: 8px; margin: 8px 0; background: #fff; }
 .figure { max-width: 100%; display: block; margin: 0 auto 10px; background: #fff; border-radius: 10px; padding: 6px; }
@@ -151,17 +155,20 @@ const correct = computed(() => props.selected === props.q.answer)
 .choices.compact { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .choice {
   display: flex; align-items: center; gap: 12px; text-align: left;
-  border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px 14px;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  border: 1.5px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
 }
-.choice:hover:not(:disabled) { border-color: var(--brand-2); transform: translateX(2px); }
+.choice:hover:not(:disabled):not(.right):not(.wrong):not(.dim) { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); box-shadow: var(--shadow); transform: translateY(-1px); }
 .choices.compact .choice { justify-content: center; }
 .letter {
   flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
-  background: var(--bg-2); font-weight: 800; text-transform: uppercase;
+  background: var(--bg-2); color: var(--muted); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;
+  transition: background 0.15s, color 0.15s;
 }
+.choice:hover:not(:disabled):not(.right):not(.wrong):not(.dim) .letter { background: var(--brand-soft); color: var(--brand); }
 .ctext { flex: 1; }
-.mark { font-weight: 900; font-size: 1.2rem; }
+.mark { flex: none; }
 .choice.picked { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--card)); }
 .choice.picked .letter { background: var(--brand); color: #fff; }
 .choice.right { border-color: var(--good); background: var(--good-bg); animation: pop 0.35s ease; }
@@ -173,14 +180,17 @@ const correct = computed(() => props.selected === props.q.answer)
 .choice.dim { opacity: 0.55; }
 .choice.gone { opacity: 0.15; text-decoration: line-through; }
 
-.feedback { margin-top: 18px; border-radius: 14px; padding: 16px 18px; border: 2px solid; }
-.feedback.ok { border-color: var(--good); background: var(--good-bg); }
-.feedback.no { border-color: var(--bad); background: var(--bad-bg); }
-.verdict { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; }
+.feedback { margin-top: 20px; border-radius: 16px; padding: 18px 20px; border: 1px solid; }
+.feedback.ok { border-color: color-mix(in srgb, var(--good) 35%, transparent); background: var(--good-bg); }
+.feedback.no { border-color: color-mix(in srgb, var(--bad) 30%, transparent); background: var(--bad-bg); }
+.verdict { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+.v-head { display: inline-flex; align-items: center; gap: 8px; }
+.feedback.ok .v-head { color: var(--good); }
+.feedback.no .v-head { color: var(--bad); }
 .verdict .small { font-weight: 500; }
-.feedback h4 { margin: 10px 0 2px; font-size: 0.92rem; }
+.feedback h4 { display: flex; align-items: center; gap: 6px; margin: 12px 0 4px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .feedback p { margin: 0; }
 .why p, .tip p { white-space: pre-line; }
-.tip, .fix { background: color-mix(in srgb, var(--card) 70%, transparent); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+.tip, .fix { background: color-mix(in srgb, var(--card) 75%, transparent); border-radius: 12px; padding: 4px 14px 12px; margin-top: 12px; }
 .fix { border: 1px dashed var(--gold); }
 </style>

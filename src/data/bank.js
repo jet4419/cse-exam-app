@@ -7,23 +7,24 @@ for (const [path, mod] of Object.entries(explanationModules)) {
 }
 
 export const GROUPS = [
-  { id: 'Mathematics', label: 'Numerical Ability', icon: '🧮', color: '#f97316',
+  { id: 'Mathematics', label: 'Numerical Ability', icon: 'Calculator', color: '#f97316',
     blurb: 'Word problems, operations and data sufficiency' },
-  { id: 'English', label: 'Verbal Ability – English', icon: '📘', color: '#3b82f6',
+  { id: 'English', label: 'Verbal Ability – English', icon: 'BookA', color: '#3b82f6',
     blurb: 'Vocabulary, analogy, grammar, reading and clerical' },
-  { id: 'Filipino', label: 'Verbal Ability – Filipino', icon: '📗', color: '#e11d48',
+  { id: 'Filipino', label: 'Verbal Ability – Filipino', icon: 'BookType', color: '#e11d48',
     blurb: 'Talasalitaan, sawikain, gramatika at pag-unawa' },
-  { id: 'General Information', label: 'General Information', icon: '🏛️', color: '#16a34a',
+  { id: 'General Information', label: 'General Information', icon: 'Landmark', color: '#16a34a',
     blurb: 'Philippine Constitution, government and taxation' },
-  { id: 'Logic & Reasoning', label: 'Analytical Ability', icon: '🧩', color: '#8b5cf6',
+  { id: 'Logic & Reasoning', label: 'Analytical Ability', icon: 'Puzzle', color: '#8b5cf6',
     blurb: 'Number & letter series and abstract reasoning' },
 ]
 
 const ICONS = {
-  math: '➗', datasuff: '⚖️', alpha: '🔤', synonyms: '🟰', antonyms: '↔️', analogy1: '🔗', analogy2: '🔗',
-  errors: '🔍', paragraph: '🧱', usage: '✍️', reading: '📖', kasingkahulugan: '🟰', kasalungat: '↔️',
-  kawikaan: '💬', wastonggamit: '✍️', pagkilala: '🔍', binasa: '📖', pagtatalata: '🧱',
-  constitution: '⚖️', inductive: '🔢', abstract: '🔷',
+  math: 'Divide', datasuff: 'Scale', alpha: 'ArrowDownAZ', synonyms: 'Equal', antonyms: 'ArrowLeftRight',
+  analogy1: 'Link2', analogy2: 'Link2', errors: 'SearchCheck', paragraph: 'ListOrdered', usage: 'PenLine',
+  reading: 'BookOpen', kasingkahulugan: 'Equal', kasalungat: 'ArrowLeftRight', kawikaan: 'MessageSquareQuote',
+  wastonggamit: 'SpellCheck', pagkilala: 'SearchCheck', binasa: 'BookOpen', pagtatalata: 'ListOrdered',
+  constitution: 'ScrollText', inductive: 'Binary', abstract: 'Shapes',
 }
 
 /** Sections with each question merged with its explanation and any answer-key correction. */
@@ -48,7 +49,7 @@ export const SECTIONS = raw.map((s) => {
       passage: q.passage ? passages[q.passage] : null,
     }
   })
-  return { ...s, icon: ICONS[s.id] || '📝', questions }
+  return { ...s, icon: ICONS[s.id] || 'FileText', questions }
 })
 
 export const SECTION_BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]))
