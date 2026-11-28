@@ -5,12 +5,14 @@ import { SECTION_BY_ID, groupOf } from '../data/bank'
 import { LESSONS } from '../data/lessons'
 import { state, sectionStats } from '../store'
 import ProgressRing from '../components/ProgressRing.vue'
+import { lessonsForSection } from '../data/learn/index.js'
 
 const props = defineProps({ id: String })
 const router = useRouter()
 const section = computed(() => SECTION_BY_ID[props.id])
 const group = computed(() => groupOf(section.value.group))
 const lesson = computed(() => LESSONS[props.id])
+const related = computed(() => lessonsForSection(props.id))
 const stats = computed(() => sectionStats(section.value))
 const count = ref(10)
 const order = ref('shuffle')
@@ -44,6 +46,15 @@ function status(q) {
     </div>
 
     <div class="layout">
+      <div class="left">
+      <div v-if="related.length" class="card related">
+        <h2>📚 Learn this topic</h2>
+        <div class="rel-list">
+          <RouterLink v-for="l in related" :key="l.id" :to="`/learn/${l.id}`" class="rel">
+            <span>{{ state.lessons[l.id] ? '✅' : l.icon }}</span><b>{{ l.title }}</b><small class="muted">{{ l.minutes }} min</small>
+          </RouterLink>
+        </div>
+      </div>
       <div class="card guide" v-if="lesson">
         <div class="row">
           <h2>💡 {{ lesson.title }}</h2>
@@ -53,6 +64,7 @@ function status(q) {
         <ul v-if="showGuide">
           <li v-for="[k, v] in lesson.points" :key="k"><b>{{ k }}.</b> {{ v }}</li>
         </ul>
+      </div>
       </div>
 
       <div class="card start">
@@ -99,6 +111,11 @@ function status(q) {
 .head h1 { margin: 8px 0 4px; }
 .head p { margin: 0; }
 .layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-bottom: 18px; align-items: start; }
+.left { display: flex; flex-direction: column; gap: 18px; }
+.rel-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.rel { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--bg-2); color: var(--text); }
+.rel:hover { background: color-mix(in srgb, var(--brand) 10%, var(--bg-2)); }
+.rel b { flex: 1; font-weight: 600; }
 .guide ul { margin: 8px 0 0; padding-left: 20px; }
 .guide li { margin-bottom: 8px; }
 .start { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 80px; }

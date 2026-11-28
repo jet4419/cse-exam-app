@@ -1,7 +1,14 @@
 // x = explanation, t = tip/technique, ans = corrected answer index, fix = why the source key was changed
 export default {
-  1: { x: `Each number 11…20 is exactly 10 more than its partner in 1…10. So the sum is 55 + (10 × 10) = 55 + 100 = 155.`,
-       t: `Pattern shortcut: shifting every term by k adds k × (number of terms). Or use Gauss: (first + last) × n ÷ 2 = (11 + 20) × 10 ÷ 2 = 155.` },
+  1: { x: `Line up 11–20 under 1–10:
+1 → 11, 2 → 12, 3 → 13 … 10 → 20.
+Every number in 11–20 is its partner from 1–10 plus 10.
+• 1 + 2 + … + 10 = 55 (given).
+• Each of the 10 numbers carries an extra +10 → 10 × 10 = 100 extra.
+• 55 + 100 = 155.`,
+       t: `Pairing trick (no need for the 55): first + last = 11 + 20 = 31, next pair 12 + 19 = 31, and so on. 10 numbers make 5 pairs → 5 × 31 = 155.
+Formula: (first + last) × count ÷ 2.
+Sanity check: the middle value is about 15.5, times 10 numbers ≈ 155.` },
   2: { x: `Work inside the parentheses first: 24 − 8 = 16. Then multiply: 22 × 8 = 176. Now left to right: 16 − 16 + 176 − 8 = 168.`,
        t: `PEMDAS: Parentheses → Exponents → Multiplication/Division (left to right) → Addition/Subtraction (left to right).` },
   3: { x: `800 × 125 = 100 000.`,
@@ -10,8 +17,14 @@ export default {
        t: `Dividing by 125 is the same as multiplying by 8 and dividing by 1000: 8 000 × 8 = 64 000 → ÷1000 = 64.` },
   5: { x: `Pair numbers that make round totals: 299 + 101 = 400 and 943 + 398 = 1 341. Total = 1 741.`,
        t: `Look for "friendly pairs" ending in 00. Quick check: the units digits 9+3+8+1 = 21, so the answer must end in 1 → only 1,531 or 1,741; estimate ≈ 300+950+400+100 = 1 750.` },
-  6: { x: `Each of 101…110 is 100 more than 1…10. Sum = 55 + 100 × 10 = 1 055.`,
-       t: `Same trick as #1: base sum + (shift × count).` },
+  6: { x: `Line up 101–110 under 1–10:
+1 → 101, 2 → 102 … 10 → 110.
+Every number is its partner plus 100.
+• 1 + 2 + … + 10 = 55.
+• 10 numbers × 100 extra = 1 000 extra.
+• 55 + 1 000 = 1 055.`,
+       t: `Same trick as #1: base sum + (shift × count).
+Or pair them: 101 + 110 = 211, and 5 pairs → 5 × 211 = 1 055.` },
   7: { x: `A number's remainder when divided by 8 depends only on its last three digits. 888 ÷ 8 = 111 exactly, so the remainder is 0.`,
        t: `Divisibility: 2 → last digit even; 4 → last 2 digits; 8 → last 3 digits; 3/9 → digit sum; 5 → ends in 0/5; 11 → alternating sum.` },
   8: { x: `To round to thousands, look at the hundreds digit: 299 943 → hundreds digit is 9 (≥ 5), so round up: 299 000 → 300 000.`,
@@ -48,8 +61,14 @@ export default {
         fix: `The source key marks (b), but computing shows (a) is the largest.`,
         x: `Compute each: (a) 8 / (36 × 64) = 8/2304 = 1/288. (b) 16 / (36 × 512) = 1/1152. (c) 1 / (216 × 64) = 1/13 824. (d) 168 / (1296 × 512) ≈ 1/3 950. The largest value is (a) 1/288.`,
         t: `Compare to (a) as a base: (b) doubles the numerator but multiplies the denominator by 8 → 4× smaller. (c) has 1/8 the numerator and 6× the denominator → smaller. Ratio thinking beats full computation.` },
-  26: { x: `The product of two odd integers is always odd, and an odd number divided by 10 is never a whole number — so it can never give an odd integer. All the others can: e.g. 15 + 15 = 30 → 30 ÷ 10 = 3 (odd).`,
-        t: `For "cannot" questions, find one example that WORKS for each wrong choice; the choice with no example is the answer.` },
+  26: { x: `"Cannot" means impossible: no matter which numbers you pick, it never works. So test each choice by trying to make it work. Aim for a result of 30, 50 or 70, because ÷ 10 gives 3, 5 or 7 (odd).
+• (a) Sum of two odd integers: 15 + 15 = 30 → 30 ÷ 10 = 3 ✔ possible.
+• (b) Prime × odd: 2 × 15 = 30 → 3 ✔ possible (2 is a prime!).
+• (d) Three consecutive integers: 9 + 10 + 11 = 30 → 3 ✔ possible.
+• (c) Odd × odd is ALWAYS odd (e.g. 3 × 5 = 15, 7 × 9 = 63). Dividing by 10 to get a whole number requires the number to end in 0, and odd numbers never end in 0. ✘ impossible.
+So the answer is (c).`,
+       t: `For "cannot / never" questions, flip it: for each choice, try to find ONE example where it does work. Each success eliminates that choice. The choice where every attempt fails (and you can see why) is the answer.
+Here, to get an odd result after ÷ 10, you need a number like 30, 50 or 70, so it must end in 0, which means it must be even. Ask: "can this choice make an even number?" Only odd × odd can't.` },
   27: { x: `24x + 36 = 3(8x + 12) = 3 × 24 = 72.`,
         t: `Don't solve for x! Look for a multiple of the given expression. (x = 1.5 works too, but this is faster.)` },
   28: { x: `Divisible by 3 and 8 (no common factors) → divisible by 3 × 8 = 24.`, t: `Divisible by both a and b ⇒ divisible by LCM(a, b).` },

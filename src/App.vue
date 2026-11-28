@@ -23,6 +23,10 @@ checkBadges()
         <span class="logo-mark">✓</span>
         <span><b>Pasado Ka!</b><small>CSE Reviewer</small></span>
       </RouterLink>
+      <nav class="nav-links">
+        <RouterLink to="/" class="nav-link" exact-active-class="active">🏠<span>Practice</span></RouterLink>
+        <RouterLink to="/learn" class="nav-link" active-class="active">📚<span>Learn</span></RouterLink>
+      </nav>
       <div class="spacer" />
       <RouterLink to="/progress" class="stat" title="Daily streak">
         <span class="flame" :class="{ off: !streak }">🔥</span><b>{{ streak }}</b>
@@ -86,10 +90,14 @@ checkBadges()
 [data-theme='dark'] .lvl { color: #0b1020; }
 .lvl-info { display: flex; flex-direction: column; width: 140px; gap: 3px; }
 .lvl-info small { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-links { display: flex; gap: 4px; margin-left: 10px; }
+.nav-link { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; color: var(--muted); font-weight: 700; font-size: 0.92rem; white-space: nowrap; }
+.nav-link:hover { background: var(--bg-2); color: var(--text); }
+.nav-link.active { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
 .icon-btn { border: none; background: var(--bg-2); width: 38px; height: 38px; border-radius: 10px; font-size: 1.05rem; }
 .main { padding-top: 24px; padding-bottom: 40px; min-height: 70vh; }
 .footer { padding-bottom: 30px; text-align: center; }
-.toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
+.toasts { position: fixed; right: 18px; top: 72px; pointer-events: none; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
 .toast {
   display: flex; gap: 12px; align-items: center; min-width: 260px;
   background: var(--card); border: 2px solid var(--gold); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow);
@@ -100,5 +108,14 @@ checkBadges()
 @media (max-width: 640px) {
   .lvl-info, .logo small { display: none; }
   .logo b { font-size: 0.95rem; }
+  .logo { display: none; }
+  .nav-links { margin-left: 0; }
+  .nav-link { padding: 7px 9px; font-size: 0.85rem; gap: 4px; }
+  .topbar .row { gap: 6px; padding: 10px 10px; }
+  .stat { padding: 6px 8px; }
+  .icon-btn { width: 34px; height: 34px; }
+}
+@media (max-width: 360px) {
+  .nav-link span { display: none; }
 }
 </style>

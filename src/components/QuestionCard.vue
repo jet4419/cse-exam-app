@@ -180,6 +180,7 @@ const correct = computed(() => props.selected === props.q.answer)
 .verdict .small { font-weight: 500; }
 .feedback h4 { margin: 10px 0 2px; font-size: 0.92rem; }
 .feedback p { margin: 0; }
+.why p, .tip p { white-space: pre-line; }
 .tip, .fix { background: color-mix(in srgb, var(--card) 70%, transparent); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
 .fix { border: 1px dashed var(--gold); }
 </style>

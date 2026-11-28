@@ -4,6 +4,10 @@ import { GROUPS, sectionsInGroup, ALL_QUESTIONS, CORRECTED_COUNT } from '../data
 import { state, sectionStats, todayCount, overall, mistakes, streak, levelInfo } from '../store'
 import { EXAM_FACTS } from '../data/lessons'
 import ProgressRing from '../components/ProgressRing.vue'
+import { AREAS, LESSON_LIST } from '../data/learn/index.js'
+
+const lessonsDone = computed(() => LESSON_LIST.filter((l) => state.lessons[l.id]).length)
+const nextLesson = computed(() => LESSON_LIST.find((l) => !state.lessons[l.id]))
 
 const hour = new Date().getHours()
 const greeting = hour < 12 ? 'Magandang umaga' : hour < 18 ? 'Magandang hapon' : 'Magandang gabi'
@@ -43,6 +47,16 @@ const quote = quotes[new Date().getDate() % quotes.length]
       <div class="small muted">Lv {{ levelInfo.level }} · {{ levelInfo.title }}</div>
     </div>
   </section>
+
+  <RouterLink to="/learn" class="card learn-banner">
+    <span class="lb-icon">📚</span>
+    <div class="lb-text">
+      <b>New to a topic? Learn it first.</b>
+      <div class="small muted">{{ LESSON_LIST.length }} short lessons on {{ AREAS.map((a) => a.label.replace(' Ability', '')).join(', ') }}: worked examples, shortcuts and quick checks.</div>
+      <div class="bar"><span :style="{ width: (lessonsDone / LESSON_LIST.length) * 100 + '%', background: 'var(--good)' }" /></div>
+    </div>
+    <span class="btn primary">{{ nextLesson ? (lessonsDone ? 'Continue' : 'Start learning') : 'Review' }} →</span>
+  </RouterLink>
 
   <section v-for="g in GROUPS" :key="g.id" class="group">
     <div class="group-head">
@@ -91,6 +105,12 @@ const quote = quotes[new Date().getDate() % quotes.length]
 .mini-stats { display: flex; gap: 16px; text-align: center; }
 .mini-stats span { display: block; font-size: 0.72rem; color: var(--muted); }
 .group { margin-top: 34px; }
+.learn-banner { display: flex; gap: 16px; align-items: center; margin-top: 18px; color: var(--text); border-left: 5px solid var(--good); transition: transform 0.15s; }
+.learn-banner:hover { transform: translateY(-2px); }
+.lb-icon { font-size: 2.2rem; }
+.lb-text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.lb-text .bar { max-width: 320px; margin-top: 4px; }
+@media (max-width: 640px) { .learn-banner { flex-wrap: wrap; } .learn-banner .btn { width: 100%; } }
 .group-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
 .group-head h2 { margin: 0; }
 .group-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; }

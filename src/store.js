@@ -1,5 +1,6 @@
 import { reactive, watch, computed } from 'vue'
 import { ALL_QUESTIONS, SECTIONS } from './data/bank'
+import { LESSON_LIST } from './data/learn/index.js'
 
 const KEY = 'cse-reviewer-v1'
 
@@ -15,6 +16,7 @@ const fresh = () => ({
   dailyGoal: 20,
   settings: { sound: true, theme: 'light' },
   name: '',
+  lessons: {}, // lessonId -> { date, score, total }
 })
 
 function load() {
@@ -101,6 +103,9 @@ export const BADGES = [
   { id: 'consti', icon: '🏛️', name: 'Constitutionalist', desc: '3 stars in Philippine Constitution', test: () => sectionStats(SECTIONS.find((s) => s.id === 'constitution')).stars === 3 },
   { id: 'pass', icon: '🎓', name: 'Passer!', desc: 'Score 80%+ on a mock exam', test: () => state.exams.some((e) => e.score / e.total >= 0.8) },
   { id: 'lightning', icon: '⚡', name: 'Lightning Fast', desc: 'Score 15+ in a Lightning Round', test: () => state.lightningBest >= 15 },
+  { id: 'learner', icon: '🎒', name: 'Eager Learner', desc: 'Finish your first lesson', test: () => Object.keys(state.lessons).length >= 1 },
+  { id: 'scholar', icon: '📜', name: 'Scholar', desc: 'Finish 10 lessons', test: () => Object.keys(state.lessons).length >= 10 },
+  { id: 'professor', icon: '🧑‍🏫', name: 'Professor', desc: 'Finish every lesson', test: () => LESSON_LIST.every((l) => state.lessons[l.id]) },
   { id: 'fixer', icon: '🩹', name: 'Comeback Kid', desc: 'Fix 10 past mistakes', test: () => Object.values(state.answers).filter((a) => a.w > 0 && a.last).length >= 10 },
 ]
 
@@ -133,6 +138,17 @@ export function recordAnswer(q, correct, combo = 0) {
     gained = 1
   }
   if (combo > state.bestCombo) state.bestCombo = combo
+  checkBadges()
+  return gained
+}
+
+/** Mark a lesson finished; returns XP gained (only the first completion earns XP). */
+export function completeLesson(lesson, score, total) {
+  const first = !state.lessons[lesson.id]
+  const prev = state.lessons[lesson.id]
+  state.lessons[lesson.id] = { date: today(), score: Math.max(score, prev?.score ?? 0), total }
+  const gained = first ? 20 + score * 5 : 0
+  state.xp += gained
   checkBadges()
   return gained
 }
