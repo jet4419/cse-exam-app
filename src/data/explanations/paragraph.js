@@ -1,0 +1,15 @@
+export default {
+  1: { x: `Correct order: D – A – E – C – B. D introduces the topic ("A bill … undergoes several procedures"), so it comes first.`, t: `The first sentence is the most GENERAL one — it can stand alone without referring to anything earlier.` },
+  2: { x: `Order D – A – E – C – B: after the third reading the bill goes to the President (E), then "If the President approves…" (C) is the 4th sentence, and "Otherwise…" (B) follows as the alternative.`, t: `"Otherwise" must come right after the condition it contrasts with.` },
+  3: { x: `D – A – E – C – B – F. Sentence F ("It should be noted, however…") adds a final qualification about the veto, so it goes last.`, t: `"However" sentences that add a side note usually close the paragraph.` },
+  4: { ans: 3,
+       fix: `The source key marks C as the third sentence, but C ("So learn how to listen…") is clearly the concluding sentence. The 3rd sentence is D.`,
+       x: `Order: A (topic: listening keeps friends) → E (by listening we show they are important) → D ("We ALSO show that we care…") → B (although tiring, it comforts) → C ("So learn how to listen" — conclusion). Third sentence = D.`,
+       t: `"Also" means the sentence adds to the one before it. "So" introduces a conclusion.` },
+  5: { x: `A – E – D – B – C. The fourth sentence is B ("Although listening can really be tiring…"), which acknowledges a downside before the conclusion.`, t: `Concession sentences (although…) often come just before the closing.` },
+  6: { x: `Order: E – B – C – D – A. E defines the President's role; B gives the first power (control over secretaries) — sentence #2.`, t: `Transition words reveal order: Furthermore (C) → Lastly (D) → Hence (A).` },
+  7: { x: `"Hence, it can be said…" (A) summarizes everything, so it is the last sentence.`, t: `Hence / Therefore / Thus / In conclusion → closing sentence.` },
+  8: { x: `Order: B – C – D – A – E. B states the idea (citizens should help progress); C gives the way ("One way to do it is to pay taxes") — sentence #2.`, t: `"It" in C refers back to "pursuing economic progress" in B.` },
+  9: { x: `D (taxes → revenues) then A ("Not only that, paying taxes also means…") — A is the 4th sentence, before E's conclusion.`, t: `"Not only that" adds a second benefit after the first.` },
+  10: { x: `The paragraph links paying taxes to economic progress, so "Taxes and Economic Progress" covers the whole idea.`, t: `A good title covers the WHOLE paragraph — not too broad (Economic Progress) or too narrow.` },
+}
