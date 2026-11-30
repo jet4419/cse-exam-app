@@ -11,6 +11,7 @@ import ExamSetup from './views/ExamSetup.vue'
 import Progress from './views/Progress.vue'
 import Learn from './views/Learn.vue'
 import Lesson from './views/Lesson.vue'
+import Drills from './views/Drills.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -22,6 +23,7 @@ const router = createRouter({
     { path: '/progress', component: Progress },
     { path: '/learn', component: Learn },
     { path: '/learn/:id', component: Lesson, props: true },
+    { path: '/drills', component: Drills },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

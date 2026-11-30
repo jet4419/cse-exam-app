@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { GROUPS, sectionsInGroup, ALL_QUESTIONS, CORRECTED_COUNT } from '../data/bank'
+import { GROUPS, SECTIONS, sectionsInGroup, ALL_QUESTIONS, CORRECTED_COUNT } from '../data/bank'
 import { state, sectionStats, todayCount, overall, mistakes, streak, levelInfo } from '../store'
 import { EXAM_FACTS } from '../data/lessons'
 import ProgressRing from '../components/ProgressRing.vue'
@@ -27,12 +27,13 @@ const quote = quotes[new Date().getDate() % quotes.length]
 <template>
   <section class="hero">
     <div class="hero-text">
-      <span class="chip brand"><Icon name="Sparkles" :size="14" /> {{ ALL_QUESTIONS.length }} questions · 21 categories · {{ CORRECTED_COUNT }} answer-key fixes</span>
+      <span class="chip brand"><Icon name="Sparkles" :size="14" /> {{ ALL_QUESTIONS.length }} questions · {{ SECTIONS.length }} categories · {{ CORRECTED_COUNT }} answer-key fixes</span>
       <h1>{{ greeting }}{{ state.name ? ', ' + state.name : '' }}!</h1>
       <p class="muted lead">{{ quote }}</p>
       <div class="row actions">
         <RouterLink class="btn primary big" to="/quiz?mode=daily"><Icon name="Zap" :size="18" /> Daily Mix</RouterLink>
         <RouterLink class="btn gold big" to="/exam"><Icon name="GraduationCap" :size="18" /> Mock Exam</RouterLink>
+        <RouterLink class="btn big" to="/drills"><Icon name="Sparkles" :size="18" /> Math Drills</RouterLink>
         <RouterLink class="btn big" to="/quiz?mode=lightning"><Icon name="Timer" :size="18" /> Lightning Round</RouterLink>
         <RouterLink v-if="mistakes.length" class="btn big" to="/quiz?mode=mistakes"><Icon name="Bandage" :size="18" /> Fix Mistakes ({{ mistakes.length }})</RouterLink>
       </div>

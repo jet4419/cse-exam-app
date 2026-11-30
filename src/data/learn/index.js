@@ -1,6 +1,7 @@
 import numerical from './numerical.js'
 import verbal from './verbal.js'
 import analytical from './analytical.js'
+import general from './general.js'
 
 export const AREAS = [
   { id: 'numerical', label: 'Numerical Ability', icon: 'Calculator', color: '#f97316',
@@ -9,6 +10,8 @@ export const AREAS = [
     blurb: 'Vocabulary, analogies, grammar, reading and Filipino', lessons: verbal },
   { id: 'analytical', label: 'Analytical Ability', icon: 'Puzzle', color: '#8b5cf6',
     blurb: 'Number & letter series, figure series and logic', lessons: analytical },
+  { id: 'general', label: 'General Information', icon: 'Landmark', color: '#16a34a',
+    blurb: 'The 1987 Constitution, public accountability, taxation and the economy', lessons: general },
 ]
 
 export const LESSON_LIST = AREAS.flatMap((a) => a.lessons.map((l) => ({ ...l, area: a.id })))

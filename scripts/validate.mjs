@@ -16,4 +16,20 @@ for (const s of raw) {
     if (q.kind === 'segments' && choices.length < 4) { console.log('few segments', s.id, q.n, choices); problems++ }
   }
 }
-console.log({ total, fixes, problems })
+// Extra practice sets written for the app (src/data/extra/*.js): explanations live inline.
+let extra = 0
+for (const f of fs.readdirSync('src/data/extra')) {
+  const s = (await import(`../src/data/extra/${f}`)).default
+  const passages = new Set((s.passages || []).map((p) => p.id))
+  const nums = new Set()
+  for (const q of s.questions) {
+    extra++
+    if (nums.has(q.n)) { console.log('duplicate n', s.id, q.n); problems++ }
+    nums.add(q.n)
+    if (!q.x || !q.t) { console.log('missing explanation/tip', s.id, q.n); problems++ }
+    if (!(q.answer >= 0 && q.answer < q.choices.length)) { console.log('bad answer', s.id, q.n); problems++ }
+    if (new Set(q.choices).size !== q.choices.length) { console.log('duplicate choices', s.id, q.n); problems++ }
+    if (q.passage && !passages.has(q.passage)) { console.log('unknown passage', s.id, q.n, q.passage); problems++ }
+  }
+}
+console.log({ total, fixes, extra, problems })

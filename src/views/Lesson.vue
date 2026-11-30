@@ -6,6 +6,7 @@ import { state, completeLesson } from '../store'
 import { sfx } from '../sound'
 import { confetti } from '../confetti'
 import LessonBlock from '../components/LessonBlock.vue'
+import { TOPICS } from '../data/generators'
 
 const props = defineProps({ id: String })
 const lesson = computed(() => LESSON_BY_ID[props.id])
@@ -30,6 +31,7 @@ const nextLesson = computed(() => {
   const i = LESSON_LIST.findIndex((l) => l.id === props.id)
   return LESSON_LIST.slice(i + 1).find((l) => !state.lessons[l.id]) || LESSON_LIST[i + 1]
 })
+const drillTopics = computed(() => TOPICS.filter((t) => t.lesson === props.id).map((t) => t.id))
 const practice = computed(() => lesson.value.practice.map((id) => SECTION_BY_ID[id]).filter(Boolean))
 
 function next() {
@@ -102,6 +104,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <h3><Icon name="Target" :size="18" /> Now practice with real exam questions</h3>
           <div class="row">
             <RouterLink v-for="s in practice" :key="s.id" :to="`/section/${s.id}`" class="btn primary"><Icon :name="s.icon" :size="16" /> {{ s.name }}</RouterLink>
+            <RouterLink v-if="drillTopics.length" :to="`/quiz?mode=drill&count=10&topics=${drillTopics.join(',')}`" class="btn"><Icon name="Sparkles" :size="16" /> Drill it with fresh numbers</RouterLink>
           </div>
         </div>
         <div class="row actions">

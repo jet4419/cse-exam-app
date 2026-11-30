@@ -3,6 +3,7 @@ import fs from 'fs'
 import { LESSON_LIST, countChecks } from '../src/data/learn/index.js'
 
 const sections = new Set(JSON.parse(fs.readFileSync(new URL('../src/data/questions.json', import.meta.url))).map((s) => s.id))
+for (const f of fs.readdirSync(new URL('../src/data/extra/', import.meta.url))) sections.add((await import(`../src/data/extra/${f}`)).default.id)
 const problems = []
 const ids = new Set()
 let checks = 0

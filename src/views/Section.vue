@@ -88,6 +88,7 @@ function status(q) {
         <button v-if="unseen.length && unseen.length < section.questions.length" class="btn full" @click="start({ only: 'unseen' })">
           <Icon name="Sparkles" :size="16" /> New questions only ({{ unseen.length }})
         </button>
+        <RouterLink v-if="section.group === 'Mathematics'" to="/drills" class="btn full"><Icon name="Sparkles" :size="16" /> Unlimited drills (fresh numbers)</RouterLink>
         <button v-if="wrongHere.length" class="btn full" @click="start({ only: 'wrong' })">
           <Icon name="Bandage" :size="16" /> Retry my mistakes ({{ wrongHere.length }})
         </button>

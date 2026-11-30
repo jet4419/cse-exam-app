@@ -17,6 +17,7 @@ const fresh = () => ({
   settings: { sound: true, theme: 'light' },
   name: '',
   lessons: {}, // lessonId -> { date, score, total }
+  drills: { done: 0, correct: 0, topics: {} }, // generated math drills (topics: id -> { done, correct })
 })
 
 function load() {
@@ -149,6 +150,20 @@ export function completeLesson(lesson, score, total) {
   state.lessons[lesson.id] = { date: today(), score: Math.max(score, prev?.score ?? 0), total }
   const gained = first ? 20 + score * 5 : 0
   state.xp += gained
+  checkBadges()
+  return gained
+}
+
+/** Record a generated drill answer. Counts toward XP, streak and daily goal, not question mastery. */
+export function recordDrill(q, correct, combo = 0) {
+  const d = state.drills
+  const t = (d.topics[q.topic] ||= { done: 0, correct: 0 })
+  d.done++; t.done++
+  if (correct) { d.correct++; t.correct++ }
+  state.days[today()] = (state.days[today()] || 0) + 1
+  const gained = correct ? 8 + Math.min(combo, 10) * 2 : 1
+  state.xp += gained
+  if (combo > state.bestCombo) state.bestCombo = combo
   checkBadges()
   return gained
 }

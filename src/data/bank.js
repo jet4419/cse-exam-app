@@ -1,4 +1,11 @@
 import raw from './questions.json'
+import logic from './extra/logic.js'
+import datainterp from './extra/datainterp.js'
+import peacehr from './extra/peacehr.js'
+import numseries from './extra/numseries.js'
+
+// Extra practice sets (src/data/extra): numseries comes from the Number Series PDF; the rest were written for this app. Explanations are inline.
+const EXTRA = [numseries, datainterp, logic, peacehr].map((s) => ({ ...s, extra: true }))
 
 const explanationModules = import.meta.glob('./explanations/*.js', { eager: true })
 const EXPL = {}
@@ -25,10 +32,11 @@ const ICONS = {
   reading: 'BookOpen', kasingkahulugan: 'Equal', kasalungat: 'ArrowLeftRight', kawikaan: 'MessageSquareQuote',
   wastonggamit: 'SpellCheck', pagkilala: 'SearchCheck', binasa: 'BookOpen', pagtatalata: 'ListOrdered',
   constitution: 'ScrollText', inductive: 'Binary', abstract: 'Shapes',
+  datainterp: 'ChartColumn', logic: 'Network', peacehr: 'Handshake', numseries: 'TrendingUp',
 }
 
 /** Sections with each question merged with its explanation and any answer-key correction. */
-export const SECTIONS = raw.map((s) => {
+export const SECTIONS = [...raw, ...EXTRA].map((s) => {
   const ex = EXPL[s.id] || {}
   const passages = Object.fromEntries((s.passages || []).map((p) => [p.id, p]))
   const questions = s.questions.map((q, i) => {
@@ -43,9 +51,9 @@ export const SECTIONS = raw.map((s) => {
       choices,
       answer: e.ans ?? q.answer,
       sourceAnswer: e.ans != null ? q.answer : null,
-      explanation: e.x || '',
-      tip: e.t || '',
-      fix: e.fix || '',
+      explanation: e.x || q.x || '',
+      tip: e.t || q.t || '',
+      fix: e.fix || q.fix || '',
       passage: q.passage ? passages[q.passage] : null,
     }
   })

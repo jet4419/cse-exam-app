@@ -2,10 +2,10 @@ import { SECTION_BY_ID, shuffle } from './bank'
 
 // Approximate blueprints (share of items per category). The real exam's mix may differ.
 const PRO = {
-  math: 14, datasuff: 6, inductive: 8, abstract: 6, paragraph: 3,
+  math: 14, datasuff: 6, inductive: 8, numseries: 5, abstract: 6, paragraph: 3,
   synonyms: 6, antonyms: 5, analogy1: 4, analogy2: 4, errors: 7, usage: 5, reading: 8,
   kasingkahulugan: 3, kasalungat: 3, kawikaan: 3, wastonggamit: 3, pagkilala: 3, binasa: 3, pagtatalata: 2,
-  constitution: 10,
+  constitution: 10, peacehr: 5, logic: 5, datainterp: 4,
 }
 const SUB = {
   math: 16, datasuff: 2, inductive: 4, alpha: 10,

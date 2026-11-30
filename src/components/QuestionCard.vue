@@ -14,7 +14,9 @@ const props = defineProps({
 })
 const emit = defineEmits(['select'])
 const L = 'abcde'
-const section = computed(() => SECTION_BY_ID[props.q.section])
+// Generated drill questions have no bank section; show their topic instead.
+const section = computed(() => SECTION_BY_ID[props.q.section] ||
+  { name: props.q.topicLabel || 'Practice', icon: props.q.topicIcon || 'FileText', group: 'Mathematics', directions: '' })
 const passageOpen = ref(true)
 watch(() => props.q.id, () => (passageOpen.value = true))
 
@@ -52,7 +54,8 @@ const correct = computed(() => props.selected === props.q.answer)
       <span class="chip"><Icon :name="section.icon" :size="13" /> {{ section.name }}</span>
       <span class="chip" v-if="number">#{{ number }}<template v-if="total"> / {{ total }}</template></span>
       <span class="spacer" />
-      <button class="bm" :class="{ on: bookmarked }" :title="bookmarked ? 'Remove bookmark' : 'Bookmark for later'"
+      <span v-if="q.generated" class="chip brand"><Icon name="Sparkles" :size="13" /> Fresh numbers</span>
+      <button v-else class="bm" :class="{ on: bookmarked }" :title="bookmarked ? 'Remove bookmark' : 'Bookmark for later'"
               @click="toggleBookmark(q.id)">
         <Icon :name="bookmarked ? 'BookmarkCheck' : 'Bookmark'" :size="15" /> {{ bookmarked ? 'Saved' : 'Save' }}
       </button>
@@ -61,11 +64,21 @@ const correct = computed(() => props.selected === props.q.answer)
     <!-- Passage / chart -->
     <div v-if="q.passage" class="passage">
       <button class="passage-toggle" @click="passageOpen = !passageOpen">
-<Icon :name="passageOpen ? 'ChevronDown' : 'ChevronRight'" :size="16" /> {{ section.group === 'Filipino' ? 'Basahin ang seleksiyon' : 'Read the selection' }}
+        <Icon :name="passageOpen ? 'ChevronDown' : 'ChevronRight'" :size="16" />
+        {{ q.passage.table ? 'Study the table' : section.group === 'Filipino' ? 'Basahin ang seleksiyon' : 'Read the selection' }}
       </button>
       <div v-show="passageOpen">
         <img v-if="q.passage.image" :src="imgSrc(q.passage.image)" class="chart" alt="Chart for this selection" />
-        <div class="passage-text">{{ q.passage.text }}</div>
+        <div v-if="q.passage.table" class="data-table">
+          <div class="dt-title">{{ q.passage.title }}</div>
+          <div class="dt-scroll">
+            <table>
+              <thead><tr><th v-for="(h, i) in q.passage.table[0]" :key="i">{{ h }}</th></tr></thead>
+              <tbody><tr v-for="(r, ri) in q.passage.table.slice(1)" :key="ri"><td v-for="(c, ci) in r" :key="ci">{{ c }}</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div v-if="q.passage.text" class="passage-text">{{ q.passage.text }}</div>
       </div>
     </div>
 
@@ -136,6 +149,14 @@ const correct = computed(() => props.selected === props.q.answer)
 .passage { background: var(--bg-2); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
 .passage-toggle { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; font-weight: 700; color: var(--brand); padding: 2px 0; }
 .passage-text { white-space: pre-line; max-height: 340px; overflow: auto; font-size: 0.97rem; padding: 6px 2px; }
+.data-table { margin: 8px 0 4px; }
+.dt-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
+.dt-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.data-table table { border-collapse: collapse; width: 100%; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
+.data-table th, .data-table td { padding: 8px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+.data-table th:first-child, .data-table td:first-child { text-align: left; }
+.data-table th { background: var(--bg-2); font-size: 0.8rem; }
+.data-table tr:last-child td { border-bottom: none; }
 .chart { max-width: 100%; border-radius: 8px; margin: 8px 0; background: #fff; }
 .figure { max-width: 100%; display: block; margin: 0 auto 10px; background: #fff; border-radius: 10px; padding: 6px; }
 .statements, .items { margin: 0 0 14px; padding-left: 4px; list-style: none; }

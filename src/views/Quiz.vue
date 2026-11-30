@@ -4,7 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   SECTION_BY_ID, ALL_QUESTIONS, QUESTION_BY_ID, GROUPS, groupOf, sectionsInGroup, shuffle, shuffleKeepingPassages,
 } from '../data/bank'
-import { state, recordAnswer, mistakes, checkBadges } from '../store'
+import { state, recordAnswer, recordDrill, mistakes, checkBadges } from '../store'
+import { makeDrill } from '../data/generators'
 import { EXAM_PRESETS, buildExam } from '../data/exam'
 import { sfx } from '../sound'
 import { confetti } from '../confetti'
@@ -42,6 +43,7 @@ function buildList() {
   if (mode === 'group') return shuffleKeepingPassages(sectionsInGroup(query.group).flatMap((s) => s.questions)).slice(0, Number(query.count || 20))
   if (mode === 'lightning') return shuffle(ALL_QUESTIONS.filter((q) => !q.passage && q.kind !== 'image' && q.section !== 'datasuff'))
   if (isExam) return buildExam(query.preset)
+  if (mode === 'drill') return makeDrill(String(query.topics || '').split(',').filter(Boolean), Number(query.count || 10))
   return []
 }
 const list = ref(buildList())
@@ -50,12 +52,12 @@ const preset = isExam ? EXAM_PRESETS[query.preset] : null
 const title = computed(() => {
   if (mode === 'section') return SECTION_BY_ID[query.section]?.name
   if (mode === 'group') return groupOf(query.group)?.label
-  return { daily: 'Daily Mix', mistakes: 'Fix My Mistakes', bookmarks: 'Saved Questions', lightning: 'Lightning Round', exam: preset?.name }[mode]
+  return { daily: 'Daily Mix', mistakes: 'Fix My Mistakes', bookmarks: 'Saved Questions', lightning: 'Lightning Round', exam: preset?.name, drill: 'Unlimited Math Drills' }[mode]
 })
 const titleIcon = computed(() => {
   if (mode === 'section') return SECTION_BY_ID[query.section]?.icon
   if (mode === 'group') return groupOf(query.group)?.icon
-  return { daily: 'Zap', mistakes: 'Bandage', bookmarks: 'Bookmark', lightning: 'Timer', exam: 'GraduationCap' }[mode]
+  return { daily: 'Zap', mistakes: 'Bandage', bookmarks: 'Bookmark', lightning: 'Timer', exam: 'GraduationCap', drill: 'Sparkles' }[mode]
 })
 
 // ---------------------------------------------------------------- shared state
@@ -90,7 +92,7 @@ function select(i) {
   const correct = i === q.value.answer
   combo.value = correct ? combo.value + 1 : 0
   bestCombo.value = Math.max(bestCombo.value, combo.value)
-  const gained = recordAnswer(q.value, correct, combo.value)
+  const gained = q.value.generated ? recordDrill(q.value, correct, combo.value) : recordAnswer(q.value, correct, combo.value)
   xpGained.value += gained
   if (correct) {
     sfx.correct(combo.value)
@@ -299,6 +301,8 @@ const verdict = computed(() => {
         <div class="row center-row">
           <button v-if="missed.length && !isLightning" class="btn primary" @click="retryMissed"><Icon name="RotateCcw" :size="16" /> Retry the {{ missed.length }} I missed</button>
           <button v-if="isLightning" class="btn primary" @click="router.go(0)"><Icon name="Zap" :size="16" /> Play again</button>
+          <button v-if="mode === 'drill'" class="btn primary" @click="router.go(0)"><Icon name="Sparkles" :size="16" /> New set, fresh numbers</button>
+          <RouterLink v-if="mode === 'drill'" to="/drills" class="btn">Change topics</RouterLink>
           <RouterLink v-if="mode === 'section'" :to="`/section/${query.section}`" class="btn">Back to category</RouterLink>
           <RouterLink to="/" class="btn">Home</RouterLink>
         </div>

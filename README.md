@@ -7,6 +7,12 @@ built from `Civil-Service-Exam-Reviewer-for-Professional-and-Sub-Professional-Le
 - An **explanation + speed technique** for every question; a study-guide cheat sheet for every category
 - **Learn mode**: 27 step-by-step lessons (Numerical, Verbal, Analytical) with worked examples,
   shortcuts, common traps and quick checks, linked to the matching practice categories
+- **Unlimited Math Drills**: 14 question generators (percent, interest, ratio, work, age, series…) that make
+  fresh numbers every time, each with a step-by-step solution and shortcut
+- **Extra practice sets** written for the Professional level (`src/data/extra/`): Data Interpretation,
+  Logical Reasoning, and Peace, Human Rights, Environment & Ethics (60 questions)
+- **Number Series Drill**: 96 problems from `exam-source/Number Series - 98 Problems With Solutions.pdf`,
+  each re-solved with a written rule and technique (`src/data/extra/numseries.js`)
 - **Answer-key corrections**: where the source key is wrong, the app uses the correct answer and says why
 - Practice mode (instant feedback, combos, XP, 50/50 & hint lifelines), **timed mock exams**
   (Quick / Professional / Sub-Professional), **Lightning Round**, mistake review, bookmarks
@@ -24,6 +30,7 @@ npm run build    # static site in dist/
 
 Lessons live in `src/data/learn/` (`numerical.js`, `verbal.js`, `analytical.js`); the block format is
 described at the top of `numerical.js`. After editing, run `node scripts/validate-learn.mjs`.
+After changing the drill generators (`src/data/generators.js`), run `node scripts/validate-drills.mjs`.
 
 ## Regenerating the question bank (optional)
 

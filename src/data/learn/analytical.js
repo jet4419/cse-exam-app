@@ -7,7 +7,7 @@ export default [
     icon: 'Binary',
     minutes: 10,
     summary: 'A 4-step checklist that cracks almost every number series.',
-    practice: ['inductive'],
+    practice: ['inductive', 'numseries'],
     parts: [
       {
         h: 'Step 1: Write the differences',
@@ -113,7 +113,7 @@ export default [
     icon: 'Network',
     minutes: 9,
     summary: 'Decide what MUST be true, and what only might be.',
-    practice: [],
+    practice: ['logic'],
     parts: [
       {
         h: 'Syllogisms: what must follow',

@@ -93,6 +93,9 @@ import {
   LayoutGrid,
   BookType,
   Info,
+  ShieldCheck,
+  Gavel,
+  Receipt,
   Layers,
   BookMarked,
 } from 'lucide-vue-next'
@@ -191,6 +194,9 @@ export const ICONS = {
   LayoutGrid,
   BookType,
   Info,
+  ShieldCheck,
+  Gavel,
+  Receipt,
   Layers,
   BookMarked,
 }

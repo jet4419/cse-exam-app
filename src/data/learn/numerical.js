@@ -389,7 +389,7 @@ Memorize the common triples so you never have to compute: ==3-4-5, 5-12-13, 8-15
     icon: 'ChartLine',
     minutes: 7,
     summary: 'Read the chart correctly first, then compute only what is asked.',
-    practice: ['math'],
+    practice: ['datainterp', 'math'],
     parts: [
       {
         h: 'Read before you compute',
